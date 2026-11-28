@@ -30,10 +30,21 @@ jobs:
 
       - name: Install Linux build dependencies
         run: |
+          # The Ubuntu 22.04 runner has Mono/MSBuild but not F#. Ubuntu's
+          # fsharp package is too old and lacks the v16.0 MSBuild targets.
+          # Use the same official Mono focal repository as the runner image.
+          curl -fsSL https://download.mono-project.com/repo/xamarin.gpg -o "$RUNNER_TEMP/mono-repo.gpg"
+          gpg --show-keys --with-colons --fingerprint "$RUNNER_TEMP/mono-repo.gpg" | \
+            grep -F 'fpr:::::::::3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF:'
+          sudo gpg --dearmor -o /usr/share/keyrings/mono-build.gpg "$RUNNER_TEMP/mono-repo.gpg"
+          echo 'deb [signed-by=/usr/share/keyrings/mono-build.gpg] https://download.mono-project.com/repo/ubuntu stable-focal main' | \
+            sudo tee /etc/apt/sources.list.d/mono-build.list >/dev/null
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            autoconf automake cmake gettext gtk-sharp2 libgtk2.0-dev \
+            autoconf automake cmake gettext fsharp gtk-sharp2 libgtk2.0-dev \
             libssh2-1-dev monodoc-base pkg-config xvfb xauth
+          test -f /usr/lib/mono/xbuild/Microsoft/VisualStudio/v16.0/FSharp/Microsoft.FSharp.Targets
+          command -v fsharpc
           mono --version
           msbuild -version
           dotnet --list-sdks
