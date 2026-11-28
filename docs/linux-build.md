@@ -13,6 +13,11 @@ prerelease. Extract it and run `./monodevelop/bin/monodevelop`. The archive is
 not self-contained: it requires a compatible Mono runtime, Mono MSBuild, GTK#
 2.12 and native GTK 2 libraries on the target machine.
 
+The workflow installs F# from Mono's official `stable-focal` package repository
+(the runner's Ubuntu package lacks the required v16.0 MSBuild targets). It checks
+the repository signing-key fingerprint and verifies the targets exist before
+attempting the build.
+
 The workflow builds the archived project's existing `ReleaseGnome`
 configuration and performs a `--help` smoke test on the packaged launcher. It
 does not test the GUI, Unity integration, or debugging, and has not yet been
