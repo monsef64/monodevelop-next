@@ -15,11 +15,18 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
-      - name: Check out source and submodules
+      - name: Check out source
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           persist-credentials: false
+
+      # The pinned libgit-binary submodule contains nested git://github.com URLs.
+      # GitHub no longer serves the unauthenticated Git protocol; rewrite only
+      # this command and its child Git processes to use HTTPS instead.
+      - name: Check out submodules over HTTPS
+        run: |
+          git -c url.https://github.com/.insteadOf=git://github.com/ \
+            submodule update --init --recursive --depth 1 --jobs 4
 
       - name: Install Linux build dependencies
         run: |
