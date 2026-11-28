@@ -14,6 +14,8 @@ If you are interested in working on the project, even when archived you can stil
 
 **MonoDevelop** is a full-featured integrated development environment (IDE) for mono using Gtk#.
 
+Unity integration is a work in progress; see [Unity support](docs/unity-support.md) for its current scope and limitations.
+
 The MonoDevelop core is also the foundation for Visual Studio for Mac.
 Feel free to file bugs against Visual Studio for Mac here as well.
 
