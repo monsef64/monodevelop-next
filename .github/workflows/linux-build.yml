@@ -1,0 +1,61 @@
+name: Linux build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Linux x86_64 (experimental)
+    # This image includes Mono 6.12 and Mono MSBuild; newer images may not.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            autoconf automake cmake gettext gtk-sharp2 libgtk2.0-dev \
+            libssh2-1-dev monodoc-base pkg-config xvfb xauth
+          mono --version
+          msbuild -version
+          dotnet --list-sdks
+
+      - name: Configure release build
+        run: ./configure --profile=gnome --enable-release
+
+      # The main Makefile restores the pinned NuGet and Paket dependencies before
+      # building. Do not use parallel make: restore must finish before compilation.
+      - name: Restore and build
+        run: |
+          make -C main buildinfo
+          make -C main
+
+      - name: Package experimental build
+        run: scripts/package-linux-build.sh "$RUNNER_TEMP/monodevelop-linux-x86_64.tar.gz"
+
+      # This checks that the packaged managed entry point can run, not that the
+      # GUI, Unity integration, or debugger works.
+      - name: Smoke test packaged launcher
+        run: |
+          mkdir -p "$RUNNER_TEMP/monodevelop-smoke"
+          tar -xzf "$RUNNER_TEMP/monodevelop-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/monodevelop-smoke"
+          timeout 60s xvfb-run -a "$RUNNER_TEMP/monodevelop-smoke/monodevelop/bin/monodevelop" --help
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: monodevelop-linux-x86_64
+          path: ${{ runner.temp }}/monodevelop-linux-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 14

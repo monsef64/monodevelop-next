@@ -5732,6 +5732,7 @@
     <Compile Include="MonoDevelop.Ide\DesktopService.cs" />
     <Compile Include="MonoDevelop.Ide\DispatchService.cs" />
     <Compile Include="MonoDevelop.Ide\Ide.cs" />
+    <Compile Include="MonoDevelop.Ide\UnitySolutionFinder.cs" />
     <Compile Include="MonoDevelop.Ide\IdePreferences.cs" />
     <Compile Include="MonoDevelop.Ide\RootWorkspace.cs" />
     <Compile Include="MonoDevelop.Ide.Desktop\DefaultPlatformService.cs" />

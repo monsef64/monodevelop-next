@@ -31,6 +31,7 @@
     <Compile Include="MonoDevelop.Ide.Projects\TestableNewProjectDialogController.cs" />
     <Compile Include="MonoDevelop.Ide.Projects\DummyNewProjectDialogBackend.cs" />
     <Compile Include="MonoDevelop.Ide\KeyBindingSetTests.cs" />
+    <Compile Include="MonoDevelop.Ide\UnitySolutionFinderTests.cs" />
     <Compile Include="MonoDevelop.Ide\TypeSystemServiceTests.cs" />
     <Compile Include="MonoDevelop.Ide.Editor\Commands\CodeCommentTests.cs" />
     <Compile Include="MonoDevelop.Ide.Editor\Commands\SortSelectedLinesTests.cs" />

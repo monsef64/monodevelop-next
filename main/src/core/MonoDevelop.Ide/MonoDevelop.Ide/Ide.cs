@@ -1,4 +1,4 @@
-﻿//
+//
 // IdeApp.cs
 //
 // Author:
@@ -349,12 +349,27 @@ namespace MonoDevelop.Ide
 		//this method is MIT/X11, 2009, Michael Hutchinson / (c) Novell
 		internal static async Task<bool> OpenFilesAsync (IEnumerable<FileOpenInformation> files, OpenWorkspaceItemMetadata metadata)
 		{
+			files = files.ToArray ();
 			if (!files.Any ())
 				return false;
 
 			await initializationTask.Task;
 
 			Workbench.Present ();
+
+			// Unity typically invokes its external editor with only the script path.
+			// Never replace an existing or explicitly requested workspace implicitly.
+			await Workspace.CurrentWorkspaceLoadTask;
+			if (!Workspace.IsOpen && files.Count () == 1) {
+				var unitySolution = UnitySolutionFinder.FindForScript (files.First ().FileName);
+				if (unitySolution != null) {
+					try {
+						await Workspace.OpenWorkspaceItem (unitySolution, false, true, metadata);
+					} catch (Exception ex) {
+						LoggingService.LogWarning ("Could not open the Unity solution; opening the script without it.", ex);
+					}
+				}
+			}
 
 			var filteredFiles = new List<FileOpenInformation> ();
 
